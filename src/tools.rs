@@ -1030,6 +1030,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn le_catalogue_porte_la_confiance_jusqu_a_l_ecran() {
+        // C'est ce que lit la pastille « ✓ vérifié » de l'écran Outils. Tester
+        // ici plutôt que sur une capture : le rendu peut etre scrolle, la
+        // donnee non.
+        let entries = vec![
+            (1u64, "Il s'appelle Maul, sur GitHub.".to_string()),
+            (2u64, "Avec Cursor on va vite.".to_string()),
+        ];
+        let cat = catalogue(&entries);
+        let mole = cat.iter().find(|t| t.hit.name == "Mole").expect("Mole absent");
+        assert_eq!(mole.hit.confiance, Some("haute"), "Mole doit etre marque verifie");
+        assert!(mole.hit.officiel.unwrap_or("").contains("tw93/mole"));
+        let cursor = cat.iter().find(|t| t.hit.name == "Cursor").expect("Cursor absent");
+        assert_eq!(cursor.hit.confiance, None, "Cursor n'a pas ete verifie a l'image");
+    }
+
+    #[test]
     fn mole_est_trouve_meme_deforme_par_whisper() {
         // Cas reel : le transcript dit « Il s'appelle Maul » pour Mole. Sans
         // les variantes deformees, le nom verifie a l'image resterait
