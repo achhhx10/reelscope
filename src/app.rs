@@ -314,6 +314,13 @@ pub struct App {
     pub bridge: Bridge,
     /// Filtre de l'écran Outils : famille sélectionnée.
     pub tool_filter: Option<String>,
+    /// N'afficher que les outils dont le nom a été vérifié à l'image.
+    ///
+    /// Sans ce filtre, les outils vérifiés sont invisibles : ils vivent dans
+    /// des familles repliées par défaut, et les cinq lignes montrées par
+    /// famille sont les plus citées — jamais eux. L'utilisateur voyait passer
+    /// la mise à jour sans rien remarquer.
+    pub tool_verifies_only: bool,
     /// Collection Instagram sélectionnée dans « Mes reels », pour ne voir que
     /// les réels d'une collection précise.
     pub collection_filter: Option<String>,
@@ -404,6 +411,7 @@ impl App {
             batch_running: false,
             bridge: Bridge::default(),
             tool_filter: None,
+            tool_verifies_only: false,
             collection_filter: None,
             tool_open: Vec::new(),
             bridge_copied: false,

@@ -2287,7 +2287,11 @@ impl App {
                 w,
                 "OUTILS REPÉRÉS",
                 &catalogue.len().to_string(),
-                &format!("sur {} réels exploitables", cited),
+                &format!(
+                    "sur {} réels · {} vérifiés à l'image",
+                    cited,
+                    catalogue.iter().filter(|t| t.hit.confiance.is_some()).count()
+                ),
                 VIOLET,
             );
             ui.add_space(gap - 8.0);
@@ -2316,8 +2320,31 @@ impl App {
         // Filtres par famille : pastilles cliquables, comptées.
         if !catalogue.is_empty() {
             ui.horizontal_wrapped(|ui| {
-                if chip(ui, "Toutes", self.tool_filter.is_none(), INK).clicked() {
+                if chip(
+                    ui,
+                    "Toutes",
+                    self.tool_filter.is_none() && !self.tool_verifies_only,
+                    INK,
+                )
+                .clicked()
+                {
                     self.tool_filter = None;
+                    self.tool_verifies_only = false;
+                }
+                // Compté à part : c'est le seul filtre qui répond à « montre-moi
+                // ce qui a été vérifié à l'écran », la question qui a motivé
+                // toute la colonne confiance.
+                let n_verif = catalogue.iter().filter(|t| t.hit.confiance.is_some()).count();
+                if n_verif > 0
+                    && chip(
+                        ui,
+                        &format!("✓ Vérifiés ({n_verif})"),
+                        self.tool_verifies_only,
+                        GREEN,
+                    )
+                    .clicked()
+                {
+                    self.tool_verifies_only = !self.tool_verifies_only;
                 }
                 for cat in crate::tools::CATEGORIES {
                     let n = catalogue.iter().filter(|t| t.hit.category == *cat).count();
@@ -2370,6 +2397,10 @@ impl App {
                     let mut rows: Vec<&crate::tools::ToolEntry> = catalogue
                         .iter()
                         .filter(|t| t.hit.category == *category)
+                        // Le filtre « vérifiés » restreint les lignes, pas les
+                        // familles : une famille dont aucun outil n'est vérifié
+                        // disparaît d'elle-même (rows vide).
+                        .filter(|t| !self.tool_verifies_only || t.hit.confiance.is_some())
                         .collect();
                     if rows.is_empty() {
                         continue;
@@ -2381,7 +2412,11 @@ impl App {
                             .then(b.hit.stars.unwrap_or(0).cmp(&a.hit.stars.unwrap_or(0)))
                             .then(a.hit.name.cmp(&b.hit.name))
                     });
-                    let is_open = self.tool_open.iter().any(|c| c == category);
+                    // Sous le filtre « vérifiés », tout est déplié : la liste
+                    // tient en une vingtaine de lignes, et la replier
+                    // redonnerait exactement le problème qu'on corrige.
+                    let is_open =
+                        self.tool_verifies_only || self.tool_open.iter().any(|c| c == category);
                     card(ui, full, |ui| {
                         ui.horizontal(|ui| {
                             ui.label(RichText::new(*category).size(15.5).color(INK));

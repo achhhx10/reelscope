@@ -14,6 +14,7 @@ use std::path::PathBuf;
 fn main() -> eframe::Result<()> {
     let mut screenshot: Option<PathBuf> = None;
     let mut start_page: Option<app::Page> = None;
+    let mut verifies_only = false;
     let mut import: Option<PathBuf> = None;
     let mut install_desktop = false;
     let mut schedule_daily = false;
@@ -82,6 +83,11 @@ fn main() -> eframe::Result<()> {
             // Catalogue des outils, écrit en markdown : c'est le livrable
             // demandé — rassembler et classer les outils dont parlent les reels.
             tools_report = true;
+        } else if args[i] == "--verifies" {
+            // Écran Outils en mode « vérifiés » : sert à contrôler le rendu
+            // sans cliquer, et à montrer d'un coup ce qui a été attesté.
+            start_page = Some(app::Page::Tools);
+            verifies_only = true;
         } else if args[i] == "--page" {
             if let Some(page) = args.get(i + 1) {
                 start_page = match page.as_str() {
@@ -342,6 +348,7 @@ fn main() -> eframe::Result<()> {
             if let Some(page) = start_page {
                 app.page = page;
             }
+            app.tool_verifies_only = verifies_only;
             Ok(Box::new(app))
         }),
     )
