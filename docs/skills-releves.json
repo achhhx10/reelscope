@@ -1,0 +1,39 @@
+{
+  "_note": "Listes nominatives des skills présentés dans les reels. Ajouté le 2026-12-08 : les relevés précédents ne stockaient que le contenant (« top 10 », « 9 frameworks ») et perdaient les noms, alors que c'était la seule information utile. Noms lus à l'image ; étoiles telles qu'affichées.",
+  "DgbAJVOk4y0": {
+    "titre_reel": "Top 10 Claude skills to stop getting hacked",
+    "sous_titre": "Ranked by GitHub stars",
+    "transcript": "vide — musique seule, seule l'image porte la liste",
+    "source": "image (planche 2x2), relevé 2026-12-08",
+    "confiance": "haute",
+    "skills": [
+      {"rang": 1, "nom": "Security Audit", "etoiles": 79285, "variation": "+55,4 k depuis début octobre"},
+      {"rang": 2, "nom": "Cybersecurity Skills", "etoiles": 36867},
+      {"rang": 3, "nom": "Claude Red", "etoiles": 11654},
+      {"rang": 4, "nom": "Android RE", "etoiles": 8814},
+      {"rang": 5, "nom": "Trail of Bits", "etoiles": 8472},
+      {"rang": 6, "nom": "Raptor", "etoiles": 4070},
+      {"rang": 7, "nom": "CTF Skills", "etoiles": 3807},
+      {"rang": 8, "nom": "Claude OSINT", "etoiles": 3172},
+      {"rang": 9, "nom": "Tirith", "etoiles": 2792},
+      {"rang": 10, "nom": "CC Safety Net", "etoiles": 2113}
+    ]
+  },
+  "DgkIvqQtZFd": {
+    "titre_reel": "9 UI/UX design frameworks turned into Claude skills",
+    "transcript": "80 s, noms cités oralement et titres de livres visibles en haut de cadre",
+    "source": "image (planche 2x2) + transcript, relevé 2026-12-08",
+    "confiance": "haute pour les 7 lus à l'image, moyenne pour les 2 reconstitués de l'oral",
+    "skills": [
+      {"nom": "Refactoring UI", "categorie": "design visuel", "preuve": "livre visible"},
+      {"nom": "On Web Typography", "categorie": "typographie", "preuve": "transcript « on-web typography »"},
+      {"nom": "Don't Make Me Think", "categorie": "utilisabilité", "preuve": "livre visible"},
+      {"nom": "The Design of Everyday Things", "categorie": "utilisabilité", "preuve": "livre visible"},
+      {"nom": "Human Interface Guidelines", "categorie": "utilisabilité", "preuve": "livre visible (Apple)"},
+      {"nom": "Microinteractions", "categorie": "se démarquer", "preuve": "transcript « crew interactions » — reconstitution incertaine", "confiance": "moyenne"},
+      {"nom": "Top Design", "categorie": "se démarquer", "preuve": "livre visible"},
+      {"nom": "Lean UX", "categorie": "amélioration", "preuve": "livre visible"},
+      {"nom": "Steve Jobs design review", "categorie": "amélioration", "preuve": "livre visible"}
+    ]
+  }
+}

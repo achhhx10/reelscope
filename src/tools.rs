@@ -94,6 +94,18 @@ pub const VERIFIES: &[(&str, &str, &str)] = &[
     ("BoardUI", "haute", "(bibliothèque vue en démo, dépôt non lisible)"),
     ("LocalSend", "moyenne", "localsend.org"),
     ("f-ck_data_brokers", "haute", "github.com/gary23w/f-ck_data_brokers"),
+    ("Claude Red", "haute", "(classement à l'image, dépôt non lisible)"),
+    ("Claude OSINT", "haute", "(classement à l'image, dépôt non lisible)"),
+    ("Cybersecurity Skills", "haute", "(classement à l'image, dépôt non lisible)"),
+    ("CTF Skills", "haute", "(classement à l'image, dépôt non lisible)"),
+    ("Trail of Bits", "haute", "trailofbits.com"),
+    ("Tirith", "haute", "(classement à l'image, dépôt non lisible)"),
+    ("Raptor", "moyenne", "(classement à l'image, nom générique)"),
+    ("Refactoring UI", "haute", "refactoringui.com"),
+    ("Don't Make Me Think", "haute", "(livre de Steve Krug, cité comme skill)"),
+    ("The Design of Everyday Things", "haute", "(livre de Don Norman, cité comme skill)"),
+    ("Human Interface Guidelines", "haute", "developer.apple.com/design"),
+    ("Lean UX", "haute", "(livre de Jeff Gothelf, cité comme skill)"),
 ];
 
 /// Confiance et lien attestés pour un outil, s'il a été vérifié à l'image.
@@ -254,6 +266,37 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     ("BoardUI", "Productivité", &["boardui"]),
     ("LocalSend", "Productivité", &["localsend"]),
     ("f-ck_data_brokers", "Productivité", &["f-ck_data_brokers", "data brokers"]),
+    // --- skills listés à l'image dans des classements (2026-12-08) ---
+    // Reels « Top 10 Claude skills » et « 9 frameworks UI/UX » : le transcript
+    // ne dit que le contenant, seule l'image porte les noms. Ceux qui suivent
+    // sont assez spécifiques pour ne pas se confondre avec du vocabulaire
+    // courant. Écartés volontairement : « Top Design », « Microinteractions »,
+    // « Security Audit » (mots anglais ordinaires), et « CC Safety Net » /
+    // « Android RE » (trop courts, sigles ambigus).
+    ("Claude Red", "Agents de code", &["claude red"]),
+    ("Claude OSINT", "Agents de code", &["claude osint", "claude osint skill"]),
+    ("Cybersecurity Skills", "Agents de code", &["cybersecurity skills"]),
+    ("CTF Skills", "Agents de code", &["ctf skills"]),
+    ("Trail of Bits", "Agents de code", &["trail of bits"]),
+    ("Tirith", "Agents de code", &["tirith"]),
+    ("Raptor", "Agents de code", &["raptor skill"]),
+    ("Refactoring UI", "Création & médias", &["refactoring ui"]),
+    (
+        "Don't Make Me Think",
+        "Création & médias",
+        &["don't make me think", "dont make me think", "don t make me think"],
+    ),
+    (
+        "The Design of Everyday Things",
+        "Création & médias",
+        &["design of everyday things"],
+    ),
+    (
+        "Human Interface Guidelines",
+        "Création & médias",
+        &["human interface guidelines", "hig apple"],
+    ),
+    ("Lean UX", "Création & médias", &["lean ux"]),
 ];
 
 /// Le nombre d'outils connus du catalogue, cité dans les documents produits.
@@ -1028,6 +1071,32 @@ pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn les_skills_listes_a_l_image_sont_reconnus() {
+        // Ces noms ne viennent que de l'image : le transcript du reel
+        // « Top 10 Claude skills » est « (upbeat music) ». Sans eux, le reel
+        // le plus dense du corpus ne produisait aucun outil.
+        let t = "Security Audit, Cybersecurity Skills, Claude Red, Claude OSINT, \
+                 Trail of Bits, Tirith, CTF Skills. Refactoring UI, Lean UX, \
+                 Human Interface Guidelines, Don't Make Me Think.";
+        let e = extract(t);
+        let noms: Vec<&str> = e.tools.iter().map(|(n, _)| n.as_str()).collect();
+        for attendu in [
+            "Claude Red",
+            "Claude OSINT",
+            "Cybersecurity Skills",
+            "Trail of Bits",
+            "Tirith",
+            "CTF Skills",
+            "Refactoring UI",
+            "Lean UX",
+            "Human Interface Guidelines",
+            "Don't Make Me Think",
+        ] {
+            assert!(noms.contains(&attendu), "{attendu} manquant, vu {noms:?}");
+        }
+    }
 
     #[test]
     fn le_catalogue_porte_la_confiance_jusqu_a_l_ecran() {
