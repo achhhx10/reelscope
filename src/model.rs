@@ -2003,6 +2003,63 @@ impl Store {
         out
     }
 
+    /// Diagnostic du catalogue : ce qui est lu, ce qui est retenu, et ce que
+    /// chaque règle de filtrage écarte.
+    ///
+    /// Trois causes opposées peuvent vider l'écran Outils : la détection ne
+    /// trouve rien, la famille n'est pas affichée, ou le filtre de corroboration
+    /// jette tout. Les confondre coûte des heures ; ce texte les sépare.
+    pub fn tools_audit(&self) -> String {
+        let entries: Vec<(u64, String)> = self
+            .reels
+            .iter()
+            .filter(|r| r.transcribed() && !r.noisy())
+            .map(|r| (r.id, r.transcript.clone()))
+            .collect();
+        let brut = crate::tools::extract_all(&entries);
+        let cat = self.tools_catalogue();
+
+        let mut par_famille: BTreeMap<String, usize> = BTreeMap::new();
+        for t in &cat {
+            *par_famille.entry(t.hit.category.clone()).or_insert(0) += 1;
+        }
+
+        let mut out = String::new();
+        out.push_str(&format!("reels lus (texte non vide, non bruité) : {}\n", entries.len()));
+        out.push_str(&format!("mentions brutes avant filtrage        : {}\n", brut.len()));
+        out.push_str(&format!("outils retenus dans le catalogue      : {}\n", cat.len()));
+        out.push_str(&format!(
+            "dont vérifiés à l'image                : {}\n",
+            cat.iter().filter(|t| t.hit.confiance.is_some()).count()
+        ));
+        out.push_str(&format!(
+            "écartés par le filtre de corroboration : {}\n",
+            brut.len().saturating_sub(cat.len())
+        ));
+        out.push_str("\nrépartition par famille :\n");
+        for (famille, n) in &par_famille {
+            out.push_str(&format!("  {:<26} {}\n", famille, n));
+        }
+        out.push_str("\nmentions découvertes hors catalogue, écartées (top 25) :\n");
+        let connus: std::collections::HashSet<String> =
+            cat.iter().map(|t| t.hit.name.to_lowercase()).collect();
+        let mut hors: Vec<(String, usize)> = brut
+            .into_iter()
+            .filter(|(n, _)| !connus.contains(&n.to_lowercase()))
+            .fold(BTreeMap::new(), |mut m, (n, _)| {
+                *m.entry(n).or_insert(0) += 1;
+                m
+            })
+            .into_iter()
+            .collect();
+        hors.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        for (nom, n) in hors.iter().take(25) {
+            out.push_str(&format!("  {n:3} {nom}\n"));
+        }
+        out.push_str(&format!("  … {} nom(s) au total\n", hors.len()));
+        out
+    }
+
     /// Écrit le catalogue à côté des comptes rendus et renvoie son chemin.
     pub fn save_tools_report(&self) -> Result<PathBuf, String> {
         let dir = data_dir().join("rapports");

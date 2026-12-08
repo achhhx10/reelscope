@@ -24,6 +24,7 @@ fn main() -> eframe::Result<()> {
     let mut pending_mode = false;
     let mut limit = 20usize;
     let mut tools_report = false;
+    let mut audit_tools = false;
     let mut transcribe_files: Vec<PathBuf> = Vec::new();
     let args: Vec<String> = std::env::args().collect();
     let mut i = 1;
@@ -83,6 +84,13 @@ fn main() -> eframe::Result<()> {
             // Catalogue des outils, écrit en markdown : c'est le livrable
             // demandé — rassembler et classer les outils dont parlent les reels.
             tools_report = true;
+        } else if args[i] == "--audit-tools" {
+            // Diagnostic : combien de reels lus, combien d'outils retenus,
+            // combien jetés par chaque règle de filtrage. Existe parce qu'un
+            // catalogue « vide » peut venir de trois causes opposées
+            // (détection, catégorie d'affichage, filtrage de corroboration) et
+            // qu'on ne veut pas les deviner.
+            audit_tools = true;
         } else if args[i] == "--verifies" {
             // Écran Outils en mode « vérifiés » : sert à contrôler le rendu
             // sans cliquer, et à montrer d'un coup ce qui a été attesté.
@@ -183,6 +191,13 @@ fn main() -> eframe::Result<()> {
                 std::process::exit(1);
             }
         }
+    }
+
+    // Diagnostic du catalogue : ce qui est lu, ce qui est retenu, ce qui tombe.
+    if audit_tools {
+        let store = model::Store::load();
+        println!("{}", store.tools_audit());
+        return Ok(());
     }
 
     // Catalogue des outils : le livrable « rassembler et classer les outils ».

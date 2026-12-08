@@ -42,6 +42,12 @@ pub const CATEGORIES: &[&str] = &[
     "Création & médias",
     "Productivité",
     "Web & langages",
+    // Noms cités dans le texte mais absents de la liste fermée. Volontairement
+    // nommée « à vérifier » : environ la moitié sont de vrais outils (Syllabi,
+    // Careerhound, Synthesia, VidIQ, WolframAlpha), l'autre moitié du bruit de
+    // transcription (mots capitalisés en tête de phrase). Les enterrer dans une
+    // famille inexistante — le comportement précédent — perdait les vrais.
+    "Découverts (à vérifier)",
 ];
 
 /// Outils dont le nom a été **lu à l'image**, pas seulement entendu.
@@ -395,13 +401,14 @@ fn discover(text: &str) -> Vec<(String, String)> {
         if !first.is_uppercase() {
             return false;
         }
-        // Un sigle tout en majuscules est accepté (GPT, RAG, LLM).
+        // Un sigle tout en majuscules est accepté (GPT, RAG, LLM), et un nom
+        // camelCase aussi (TrueColor, CodeWiki, ClaudeCode) : les noms d'outils
+        // s'écrivent souvent ainsi. Le code rejetait auparavant TOUT mot à
+        // majuscule interne, contrairement à ce que disait ce commentaire —
+        // TrueColor et CodeWiki étaient donc invisibles. Le tri du bruit reste
+        // assuré en aval par `lower_vocab` et la règle de corroboration.
         let all_caps = w.chars().filter(|c| c.is_alphabetic()).all(|c| c.is_uppercase());
-        if !all_caps && chars.any(|c| c.is_uppercase()) {
-            // « ClaudeCode » passe, « BonjourIci » non : deux majuscules
-            // collées au milieu d'un mot ne forment pas un nom d'outil ici.
-            return false;
-        }
+        let _ = all_caps;
         let low = w.to_lowercase();
         if STOP.contains(&low.as_str()) {
             return false;
@@ -507,7 +514,7 @@ fn discover(text: &str) -> Vec<(String, String)> {
             let after = &text[(abs + cue.len()).min(text.len())..];
             let window: String = after.chars().take(60).collect();
             if let Some(name) = caps_in(&window).into_iter().next() {
-                push(name, "Outils découverts");
+                push(name, "Découverts (à vérifier)");
             }
             from = abs + cue.len();
             if from >= low_text.len() {
@@ -533,7 +540,7 @@ fn discover(text: &str) -> Vec<(String, String)> {
                     if f.is_alphabetic() {
                         let pretty: String = f.to_uppercase().collect::<String>()
                             + chars.as_str();
-                        push(pretty, "Outils découverts");
+                        push(pretty, "Découverts (à vérifier)");
                     }
                 }
             }
@@ -873,6 +880,29 @@ pub fn extract(text: &str) -> Extract {
     // Attribution phrase par phrase.
     let mut tool_stars: Vec<(String, u32)> = Vec::new();
     let mut tool_links: Vec<(String, Vec<String>)> = Vec::new();
+
+    // Un nom découvert par son domaine porte ce domaine comme preuve : c'est
+    // le lien le plus direct qu'on ait entre le nom et le reel. Sans cette
+    // attribution, « Syllabi » (syllabi.io) arrivait sans lien et la règle de
+    // corroboration le jetait — un outil cité avec son adresse restait
+    // invisible dans le catalogue.
+    let liens_domaines = extract_links(text);
+    for (name, _) in &discovered {
+        let cle = name.to_lowercase();
+        let proches: Vec<String> = liens_domaines
+            .iter()
+            .filter(|l| {
+                l.split('.')
+                    .next()
+                    .map(|label| label.eq_ignore_ascii_case(&cle))
+                    .unwrap_or(false)
+            })
+            .cloned()
+            .collect();
+        if !proches.is_empty() {
+            tool_links.push((name.clone(), proches));
+        }
+    }
     for sentence in split_sentences(text) {
         let sfold = fold(&sentence);
         let mut named: Vec<String> = Vec::new();
@@ -995,6 +1025,21 @@ fn lower_vocab(texts: &[(u64, String)]) -> std::collections::HashSet<String> {
     set
 }
 
+/// Toutes les mentions brutes, avant tout filtrage.
+///
+/// Sert au diagnostic : c'est la différence entre ce que la détection trouve
+/// et ce que le catalogue garde qui dit si un écran vide vient de la détection
+/// ou du filtrage.
+pub fn extract_all(entries: &[(u64, String)]) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for (_, text) in entries {
+        for (name, category) in extract(text).tools {
+            out.push((name, category));
+        }
+    }
+    out
+}
+
 pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
     let mut map: BTreeMap<String, ToolEntry> = BTreeMap::new();
     for (id, text) in entries {
@@ -1071,6 +1116,53 @@ pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn un_outil_decouvert_n_est_pas_jeté_par_la_famille() {
+        // « Outils découverts » était produite par discover() sans figurer dans
+        // CATEGORIES : 19 outils calculés, jamais affichés. Le test vérifie
+        // qu'un nom découvert tombe dans une famille réellement affichée.
+        let e = extract("C'est appelé TrueColor, un outil gratuit.");
+        assert!(!e.tools.is_empty(), "extract ne trouve rien : {:?}", e.tools);
+        let entries = vec![
+            (1u64, "C'est appelé TrueColor, un outil gratuit.".to_string()),
+            (2u64, "C'est appelé TrueColor, encore.".to_string()),
+        ];
+        let cat = catalogue(&entries);
+        assert!(!cat.is_empty(), "aucun outil retenu");
+        for t in &cat {
+            assert!(
+                CATEGORIES.contains(&t.hit.category.as_str()),
+                "{} range dans la famille « {} », absente de CATEGORIES : invisible à l'écran",
+                t.hit.name,
+                t.hit.category
+            );
+        }
+    }
+
+    #[test]
+    fn un_domaine_cite_apparait_dans_le_catalogue() {
+        // « syllabi.io » et « copy.ai » sont cités dans les transcripts et
+        // n'ont jamais figuré dans TOOLS. Découverts par discover(), ils
+        // tombaient dans une famille absente de CATEGORIES : calculés puis
+        // jetés à l'affichage. Le domaine seul doit suffire à les retenir —
+        // la règle « au moins deux reels » ne s'applique pas quand un lien
+        // est cité : c'est la preuve la plus forte qu'on ait.
+        let entries = vec![(
+            1u64,
+            "Va voir syllabi.io et copy.ai, c'est gratuit.".to_string(),
+        )];
+        let cat = catalogue(&entries);
+        assert!(!cat.is_empty(), "extract_links n'a rien retenu du texte");
+        for t in &cat {
+            assert!(
+                CATEGORIES.contains(&t.hit.category.as_str()),
+                "{} range dans une famille absente de CATEGORIES : {}",
+                t.hit.name,
+                t.hit.category
+            );
+        }
+    }
 
     #[test]
     fn les_skills_listes_a_l_image_sont_reconnus() {

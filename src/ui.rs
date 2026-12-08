@@ -2406,9 +2406,18 @@ impl App {
                         continue;
                     }
                     rows.sort_by(|a, b| {
+                        // Les outils vérifiés à l'image passent devant, quel que
+                        // soit leur nombre de citations. Sans ça, un skill cité
+                        // une fois se retrouve 12e de sa famille, sous la ligne
+                        // de flottaison : l'utilisateur ouvre l'écran, ne voit
+                        // que Claude Code et Cursor, et conclut que rien n'a
+                        // changé. L'ordre répond à « qu'est-ce qui est attesté »
+                        // avant « qu'est-ce qui est populaire ».
                         b.hit
-                            .reels
-                            .cmp(&a.hit.reels)
+                            .confiance
+                            .is_some()
+                            .cmp(&a.hit.confiance.is_some())
+                            .then(b.hit.reels.cmp(&a.hit.reels))
                             .then(b.hit.stars.unwrap_or(0).cmp(&a.hit.stars.unwrap_or(0)))
                             .then(a.hit.name.cmp(&b.hit.name))
                     });
