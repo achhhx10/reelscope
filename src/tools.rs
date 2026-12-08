@@ -214,7 +214,7 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     // domaine (« make.com », « motion.dev ») : « make », « motion », « rive »,
     // « spline », « interfaces » sont des mots anglais courants et rempliraient
     // le catalogue de faux positifs.
-    ("Mole", "Productivité", &["mole", "tw93/mole"]),
+    ("Mole", "Productivité", &["mole", "tw93/mole", "maul", "mall"]),
     ("Modern Web Guidance", "Agents de code", &["modern web guidance"]),
     ("100x Engineer Skill", "Agents de code", &["100x engineer"]),
     ("Hallmark", "Agents de code", &["hallmark", "usehallmark"]),
@@ -1028,6 +1028,18 @@ pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mole_est_trouve_meme_deforme_par_whisper() {
+        // Cas reel : le transcript dit « Il s'appelle Maul » pour Mole. Sans
+        // les variantes deformees, le nom verifie a l'image resterait
+        // introuvable dans le texte — le pire des deux mondes.
+        for dit in ["Il s'appelle Maul, sur GitHub.", "C'est Mall, l'outil de nettoyage."] {
+            let e = extract(dit);
+            let noms: Vec<&str> = e.tools.iter().map(|(n, _)| n.as_str()).collect();
+            assert!(noms.contains(&"Mole"), "{dit} -> {noms:?}");
+        }
+    }
 
     #[test]
     fn mole_est_marque_verifie() {
