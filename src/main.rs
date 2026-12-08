@@ -15,6 +15,7 @@ fn main() -> eframe::Result<()> {
     let mut screenshot: Option<PathBuf> = None;
     let mut start_page: Option<app::Page> = None;
     let mut verifies_only = false;
+    let mut famille: Option<String> = None;
     let mut import: Option<PathBuf> = None;
     let mut install_desktop = false;
     let mut schedule_daily = false;
@@ -96,6 +97,14 @@ fn main() -> eframe::Result<()> {
             // sans cliquer, et à montrer d'un coup ce qui a été attesté.
             start_page = Some(app::Page::Tools);
             verifies_only = true;
+        } else if args[i] == "--famille" {
+            // Ouvre l'écran Outils filtré sur une famille : permet de capturer
+            // la preuve d'une section qui vit sous la ligne de flottaison.
+            if let Some(f) = args.get(i + 1) {
+                start_page = Some(app::Page::Tools);
+                famille = Some(f.clone());
+                i += 1;
+            }
         } else if args[i] == "--page" {
             if let Some(page) = args.get(i + 1) {
                 start_page = match page.as_str() {
@@ -364,6 +373,12 @@ fn main() -> eframe::Result<()> {
                 app.page = page;
             }
             app.tool_verifies_only = verifies_only;
+            if let Some(f) = famille.clone() {
+                app.tool_filter = Some(f.clone());
+                // Une famille filtrée s'ouvre dépliée : sinon la capture (et
+                // l'utilisateur) ne voit que cinq lignes sur cent dix.
+                app.tool_open.push(f);
+            }
             Ok(Box::new(app))
         }),
     )
