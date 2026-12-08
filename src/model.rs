@@ -1965,6 +1965,12 @@ impl Store {
                     "- **{}** — {} reel(s){}\n",
                     t.hit.name, t.hit.reels, stars
                 ));
+                // La fonction : ce qui distingue un nom d'une étiquette vide.
+                // Classé par bloc sans ça, l'utilisateur ne sait toujours pas
+                // à quoi sert chaque entrée.
+                if let Some(f) = t.hit.fonction {
+                    out.push_str(&format!("  - {f}\n"));
+                }
                 // Verdict visuel : c'est ce qui distingue « entendu dans un
                 // reel » de « lu à l'écran et confirmé ». Le lecteur du rapport
                 // ne doit pas avoir à refaire la vérification.

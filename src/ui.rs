@@ -2459,6 +2459,16 @@ impl App {
                                     ui.label(
                                         RichText::new(&t.hit.name).size(12.5).color(INK),
                                     );
+                                    // La fonction, en dessous du nom : sans
+                                    // elle, un bloc « Design » ne dit pas ce
+                                    // que fait chaque skill qui s'y trouve.
+                                    if let Some(f) = t.hit.fonction {
+                                        ui.label(
+                                            RichText::new(ellipsis(f, 120))
+                                                .size(9.5)
+                                                .color(MUTED),
+                                        );
+                                    }
                                 });
                                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                     ui.label(

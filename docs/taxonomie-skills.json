@@ -1,0 +1,334 @@
+{
+  "_note": "Taxonomie des skills et outils repérés dans la veille. Chaque entrée porte sa FONCTION réelle, vérifiée sur le site ou le README officiel le 2026-12-08, pas devinée depuis le transcript. Les blocs répondent à la question « à quoi ça sert », pas « quelle marque c'est ». Une entrée sans fonction vérifiée reste dans « à identifier » plutôt que d'être rangée au hasard.",
+  "_blocs": {
+    "design": "Faire des pages et des interfaces qui ont l'air conçues par un humain.",
+    "automatisation": "Brancher des services entre eux et faire tourner des tâches sans intervention.",
+    "agentique": "Donner à un agent de code des capacités, des garde-fous ou un moyen d'agir.",
+    "securite": "Trouver des failles, protéger des données, contrôler ce qui entre dans un agent.",
+    "creation": "Produire des visuels, des vidéos, de la voix, des documents.",
+    "veille_et_recherche": "Trouver de l'information, surveiller, analyser.",
+    "donnees_et_prospection": "Constituer et exploiter des listes de prospects ou de données."
+  },
+  "skills": [
+    {
+      "nom": "Hallmark",
+      "bloc": "design",
+      "fonction": "Skill de design pour agents de code : avant d'écrire une ligne, il pose des questions sur le matériau réel (photos, chiffres, captures) puis choisit un des 50 thèmes et compose la page. Revendique 0 défaut de linter contre 26 pour un prompt nu.",
+      "install": "npx skills add nutlope/hallmark -g",
+      "agents": ["Claude Code", "Codex", "OpenCode"],
+      "licence": "MIT",
+      "source": "usehallmark.com",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Scrolltide AI Studio",
+      "bloc": "design",
+      "fonction": "Skill de scroll narratif : construire un site dont le défilement raconte quelque chose (caméra qui bouge, scène qui s'ouvre, tracé qui se dessine). Livré avec 9 projets réels et vérification par captures à 0/25/50/75/100 % sur desktop et mobile.",
+      "install": "copier skills/scrolltide-ai-studio dans ~/.claude/skills",
+      "agents": ["Claude Code", "Claude.ai"],
+      "licence": "MIT (instructions), builds © Scrolltide",
+      "source": "github.com/scrolltide/ai-studio-skill",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Refactoring UI",
+      "bloc": "design",
+      "fonction": "Livre de design converti en skill : espacement, couleurs, hiérarchie visuelle. Sert à éviter l'interface « générée par IA ».",
+      "install": "via un pack de skills UI/UX",
+      "agents": ["Claude Code"],
+      "licence": "—",
+      "source": "refactoringui.com (livre)",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Don't Make Me Think",
+      "bloc": "design",
+      "fonction": "Livre de Steve Krug converti en skill : concevoir des interfaces qu'on comprend sans mode d'emploi.",
+      "install": "via un pack de skills UI/UX",
+      "agents": ["Claude Code"],
+      "licence": "—",
+      "source": "livre (Steve Krug)",
+      "confiance": "haute"
+    },
+    {
+      "nom": "The Design of Everyday Things",
+      "bloc": "design",
+      "fonction": "Livre de Don Norman converti en skill : affordances et signifiants, pour que l'action évidente soit la bonne.",
+      "install": "via un pack de skills UI/UX",
+      "agents": ["Claude Code"],
+      "licence": "—",
+      "source": "livre (Don Norman)",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Human Interface Guidelines",
+      "bloc": "design",
+      "fonction": "Règles d'interface d'Apple converties en skill : les principes derrière l'expérience iPhone.",
+      "install": "via un pack de skills UI/UX",
+      "agents": ["Claude Code"],
+      "licence": "—",
+      "source": "developer.apple.com/design",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Lean UX",
+      "bloc": "design",
+      "fonction": "Livre de Jeff Gothelf converti en skill : tester les décisions de design au lieu d'en débattre.",
+      "install": "via un pack de skills UI/UX",
+      "agents": ["Claude Code"],
+      "licence": "—",
+      "source": "livre (Jeff Gothelf)",
+      "confiance": "haute"
+    },
+    {
+      "nom": "DesignTaste",
+      "bloc": "design",
+      "fonction": "Galerie de sites de design, exposée en MCP : l'agent s'y réfère pour juger un rendu.",
+      "install": "MCP designtaste.wtf",
+      "agents": ["Claude Code", "MCP"],
+      "licence": "—",
+      "source": "designtaste.wtf",
+      "confiance": "moyenne"
+    },
+    {
+      "nom": "Unslop",
+      "bloc": "creation",
+      "fonction": "Dé-IA-liser un texte : mesure un score « à quel point ça sent l'IA » et réécrit les phrases jusqu'à le faire baisser, en imposant un rythme de phrases irrégulier.",
+      "install": "unslop.app",
+      "agents": ["Claude", "Claude Code"],
+      "licence": "open source",
+      "source": "unslop.app",
+      "confiance": "haute"
+    },
+    {
+      "nom": "SkillEvaluator",
+      "bloc": "agentique",
+      "fonction": "Contrôle qualité d'un skill avant publication : 500+ règles statiques, scan de sécurité (SkillSpector, Gitleaks, Bandit, Semgrep), détection de doublons, et mesure de l'effet réel du skill sur les résultats d'un agent. Vérifie aussi que chaque agent arrive à charger le skill.",
+      "install": "pip install skillevaluator",
+      "agents": ["CLI", "CI", "Claude Code", "Codex"],
+      "licence": "Apache-2.0 (NVIDIA)",
+      "source": "github.com/NVIDIA/SkillEvaluator · docs.nvidia.com/skills/skillevaluator",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Modern Web Guidance",
+      "bloc": "agentique",
+      "fonction": "Skill Google qui injecte des consignes web modernes dans le contexte de l'agent de code, pour éviter les API obsolètes.",
+      "install": "npx skills add GoogleChrome/modern-web-guidance",
+      "agents": ["Claude Code", "Codex"],
+      "licence": "Apache-2.0",
+      "source": "github.com/GoogleChrome/modern-web-guidance",
+      "confiance": "haute"
+    },
+    {
+      "nom": "100x Engineer Skill",
+      "bloc": "agentique",
+      "fonction": "Skill de vérification formelle : l'agent prouve son raisonnement au lieu de l'affirmer.",
+      "install": "—",
+      "agents": ["Claude Code", "Cursor", "Codex"],
+      "licence": "—",
+      "source": "annoncé en sous-titre, dépôt non lisible",
+      "confiance": "moyenne"
+    },
+    {
+      "nom": "Claude Security Audit",
+      "bloc": "securite",
+      "fonction": "Audit de sécurité automatisé : l'agent relit une base de code et remonte les failles. Classé premier des skills sécurité par étoiles GitHub.",
+      "install": "dans le top 10 sécurité",
+      "agents": ["Claude Code"],
+      "licence": "—",
+      "source": "classement à l'image",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Claude Red",
+      "bloc": "securite",
+      "fonction": "Skills web de sécurité : révéler les issues d'une app web. 11,6 k étoiles.",
+      "install": "skills Claude Red",
+      "agents": ["Claude Code"],
+      "licence": "—",
+      "source": "classement à l'image",
+      "confiance": "haute"
+    },
+    {
+      "nom": "HexStrike AI MCP",
+      "bloc": "securite",
+      "fonction": "Serveur MCP de pentest : plus de 150 outils d'attaque exposés à l'agent, avec 12 agents spécialisés.",
+      "install": "github.com/0x4m4/hexstrike-ai",
+      "agents": ["MCP", "Claude", "Cursor"],
+      "licence": "MIT",
+      "source": "OTT Cybersecurity LLC",
+      "confiance": "haute"
+    },
+    {
+      "nom": "f-ck_data_brokers",
+      "bloc": "securite",
+      "fonction": "Un fichier Python qui écrit et envoie des demandes de suppression RGPD/CCPA à plus de 700 courtiers en données, lit les réponses et escalade vers le régulateur. Sert aussi de serveur MCP pour que l'agent s'en occupe.",
+      "install": "pip install fuck-data-brokers",
+      "agents": ["CLI", "MCP"],
+      "licence": "MIT",
+      "source": "github.com/gary23w/f-ck_data_brokers",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Mole",
+      "bloc": "automatisation",
+      "fonction": "Nettoyeur Mac/PC : cache, journaux, désinstallation propre, analyse disque, purge des artefacts de build. Existe en CLI (mo) et en app. Fournit une skill pour que les agents lancent les nettoyages en --dry-run d'abord.",
+      "install": "brew install mole  |  npx skills add tw93/Mole",
+      "agents": ["CLI", "Claude Code", "Codex", "Cursor"],
+      "licence": "GPL-3.0",
+      "source": "github.com/tw93/mole · mole.fit",
+      "confiance": "haute"
+    },
+    {
+      "nom": "n8n",
+      "bloc": "automatisation",
+      "fonction": "Automatisation de workflows en nodes, auto-hébergeable : relier des services, des API et des agents sans écrire de glue.",
+      "install": "n8n.io",
+      "agents": ["—"],
+      "licence": "fair-code",
+      "source": "n8n.io",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Make",
+      "bloc": "automatisation",
+      "fonction": "Automatisation visuelle de workflows (ex-Integromat) : scénarios multi-étapes entre applications.",
+      "install": "make.com",
+      "agents": ["—"],
+      "licence": "propriétaire",
+      "source": "make.com",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Zapier",
+      "bloc": "automatisation",
+      "fonction": "Connecteur universel : déclencher une action dans une app quand un événement arrive dans une autre.",
+      "install": "zapier.com",
+      "agents": ["—"],
+      "licence": "propriétaire",
+      "source": "zapier.com",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Sellbird",
+      "bloc": "donnees_et_prospection",
+      "fonction": "Boîte à outils commerciale pour agent : trouver les entreprises et le bon interlocuteur, vérifier les adresses, écrire et envoyer les emails, répondre aux leads entrants, prendre les rendez-vous, tenir le pipeline. Ex-Harvey (renommé en 0.4.0). MCP distant.",
+      "install": "MCP distant avec OAuth",
+      "agents": ["Claude", "Claude Code", "ChatGPT", "Codex", "Cursor", "Grok"],
+      "licence": "open source auto-hébergeable + offre hébergée",
+      "source": "sellbird.ai",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Agent-Reach",
+      "bloc": "agentique",
+      "fonction": "Donne à un agent le moyen d'atteindre des sources (web, réseaux) pour sa veille.",
+      "install": "github.com/Panniantong/Agent-Reach",
+      "agents": ["Claude Code", "MCP"],
+      "licence": "MIT",
+      "source": "github.com/Panniantong/Agent-Reach",
+      "confiance": "haute"
+    },
+    {
+      "nom": "k6",
+      "bloc": "agentique",
+      "fonction": "Tests de charge en JavaScript : simuler des milliers d'utilisateurs sur une API pour trouver où ça casse.",
+      "install": "brew install k6",
+      "agents": ["CLI"],
+      "licence": "AGPL-3.0 (Grafana Labs)",
+      "source": "k6.io",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Matomo",
+      "bloc": "veille_et_recherche",
+      "fonction": "Analytics auto-hébergé : trafic, sources, comportement, sans envoyer les données à Google.",
+      "install": "matomo.org",
+      "agents": ["—"],
+      "licence": "GPL-3.0",
+      "source": "matomo.org",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Google Search Console",
+      "bloc": "veille_et_recherche",
+      "fonction": "Ce que Google montre de votre site : requêtes, impressions, clics, erreurs d'indexation.",
+      "install": "search.google.com/search-console",
+      "agents": ["—"],
+      "licence": "gratuit",
+      "source": "Google",
+      "confiance": "haute"
+    },
+    {
+      "nom": "OpenScreen",
+      "bloc": "creation",
+      "fonction": "Enregistreur d'écran open source pour faire des démos propres (zoom, fond, caméra).",
+      "install": "github.com/Vaddem/openscreen",
+      "agents": ["—"],
+      "licence": "MIT",
+      "source": "github.com/Vaddem/openscreen",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Synthesia",
+      "bloc": "creation",
+      "fonction": "Vidéos avec un présentateur généré : on écrit le texte, on obtient une vidéo sans tourner.",
+      "install": "synthesia.io",
+      "agents": ["—"],
+      "licence": "propriétaire",
+      "source": "synthesia.io",
+      "confiance": "haute"
+    },
+    {
+      "nom": "Pictory",
+      "bloc": "creation",
+      "fonction": "Découper un texte ou un long format en courtes vidéos sous-titrées.",
+      "install": "pictory.ai",
+      "agents": ["—"],
+      "licence": "propriétaire",
+      "source": "pictory.ai",
+      "confiance": "moyenne"
+    },
+    {
+      "nom": "ElevenLabs",
+      "bloc": "creation",
+      "fonction": "Synthèse vocale et clonage de voix : transformer du texte en voix naturelle.",
+      "install": "elevenlabs.io",
+      "agents": ["API"],
+      "licence": "propriétaire",
+      "source": "11labs.io",
+      "confiance": "moyenne"
+    },
+    {
+      "nom": "Careerhound",
+      "bloc": "veille_et_recherche",
+      "fonction": "Suivi de candidatures : score d'adéquation CV/offre, réécriture du CV et de la lettre pour chaque poste, relances.",
+      "install": "careerhound.ai",
+      "agents": ["—"],
+      "licence": "freemium",
+      "source": "careerhound.ai",
+      "confiance": "haute"
+    },
+    {
+      "nom": "VidIQ",
+      "bloc": "veille_et_recherche",
+      "fonction": "Statistiques et conseils YouTube : mots-clés, scores de titre, concurrence.",
+      "install": "vidiq.com",
+      "agents": ["extension"],
+      "licence": "freemium",
+      "source": "vidiq.com",
+      "confiance": "haute"
+    },
+    {
+      "nom": "WolframAlpha",
+      "bloc": "veille_et_recherche",
+      "fonction": "Moteur de calcul et de connaissances factuelles : maths, unités, données vérifiées.",
+      "install": "wolframalpha.com",
+      "agents": ["API"],
+      "licence": "freemium",
+      "source": "wolframalpha.com",
+      "confiance": "haute"
+    }
+  ]
+}

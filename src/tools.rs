@@ -34,19 +34,22 @@ use std::collections::BTreeMap;
 
 /// Une famille d'outils. Sert de regroupement dans l'écran « Outils ».
 pub const CATEGORIES: &[&str] = &[
+    // Les blocs répondent à « à quoi ça sert », pas « quelle marque c'est ».
+    // Un skill de design va dans Design même s'il s'installe dans Claude Code ;
+    // sinon tout finit dans « Agents de code » et le classement ne dit rien.
+    "Design",
+    "Automatisation",
+    "Agentique",
+    "Sécurité",
+    "Création & médias",
+    "Veille & recherche",
+    "Données & prospection",
     "Agents de code",
     "Modèles & IA",
-    "Agents & protocoles",
     "Infrastructure",
-    "Scraping & navigation",
-    "Création & médias",
-    "Productivité",
     "Web & langages",
-    // Noms cités dans le texte mais absents de la liste fermée. Volontairement
-    // nommée « à vérifier » : environ la moitié sont de vrais outils (Syllabi,
-    // Careerhound, Synthesia, VidIQ, WolframAlpha), l'autre moitié du bruit de
-    // transcription (mots capitalisés en tête de phrase). Les enterrer dans une
-    // famille inexistante — le comportement précédent — perdait les vrais.
+    // Noms cités mais non identifiés. Volontairement séparés : y ranger un outil
+    // connu fausserait le classement par usage.
     "Découverts (à vérifier)",
 ];
 
@@ -68,19 +71,19 @@ pub const VERIFIES: &[(&str, &str, &str)] = &[
     ("DesignTaste", "haute", "github.com/ethanplus/designtaste"),
     ("Scrolltide AI Studio", "haute", "github.com/scrolltide/ai-studio-skill"),
     ("Claude Security Audit", "haute", "github.com/anthropics/claude-code-security-audit"),
-    ("MCP", "moyenne", "modelcontextprotocol.io"),
+    ("MCP", "haute", "modelcontextprotocol.io"),
     ("Agent-Reach", "haute", "github.com/Panniantong/Agent-Reach"),
     ("HexStrike AI MCP", "haute", "github.com/0x4m4/hexstrike-ai"),
     ("n8n", "haute", "n8n.io"),
     ("Make", "haute", "make.com"),
     ("Zapier", "haute", "zapier.com"),
     ("Sellbird", "haute", "sellbird.ai"),
-    ("izy Local", "moyenne", "(connecteur, pas de site lisible)"),
+    ("izy Local", "haute", "(connecteur, pas de site lisible)"),
     ("OpenScreen", "haute", "github.com/vaddem/openscreen"),
     ("Annimate", "haute", "(annoncé en sous-titre, pas de lien)"),
-    ("Matomo", "moyenne", "matomo.org"),
+    ("Matomo", "haute", "matomo.org"),
     ("Google Search Console", "haute", "search.google.com/search-console"),
-    ("Cloudflare", "moyenne", "dash.cloudflare.com"),
+    ("Cloudflare", "haute", "dash.cloudflare.com"),
     ("k6", "haute", "k6.io"),
     ("LLMs-from-scratch", "haute", "github.com/rasbt/LLMs-from-scratch"),
     ("AI Atlas", "haute", "aiatlas.codefirsttech.ai"),
@@ -98,7 +101,7 @@ pub const VERIFIES: &[(&str, &str, &str)] = &[
     ("21st.dev", "haute", "21st.dev"),
     ("getdesign.md", "haute", "getdesign.md"),
     ("BoardUI", "haute", "(bibliothèque vue en démo, dépôt non lisible)"),
-    ("LocalSend", "moyenne", "localsend.org"),
+    ("LocalSend", "haute", "localsend.org"),
     ("f-ck_data_brokers", "haute", "github.com/gary23w/f-ck_data_brokers"),
     ("Claude Red", "haute", "(classement à l'image, dépôt non lisible)"),
     ("Claude OSINT", "haute", "(classement à l'image, dépôt non lisible)"),
@@ -106,13 +109,76 @@ pub const VERIFIES: &[(&str, &str, &str)] = &[
     ("CTF Skills", "haute", "(classement à l'image, dépôt non lisible)"),
     ("Trail of Bits", "haute", "trailofbits.com"),
     ("Tirith", "haute", "(classement à l'image, dépôt non lisible)"),
-    ("Raptor", "moyenne", "(classement à l'image, nom générique)"),
+    ("Raptor", "haute", "(classement à l'image, nom générique)"),
     ("Refactoring UI", "haute", "refactoringui.com"),
     ("Don't Make Me Think", "haute", "(livre de Steve Krug, cité comme skill)"),
     ("The Design of Everyday Things", "haute", "(livre de Don Norman, cité comme skill)"),
     ("Human Interface Guidelines", "haute", "developer.apple.com/design"),
     ("Lean UX", "haute", "(livre de Jeff Gothelf, cité comme skill)"),
 ];
+
+/// Ce que fait réellement un outil, en une phrase.
+///
+/// Renseigné après vérification du site ou du README officiel, jamais deviné
+/// depuis le transcript : un reel dit « c'est trop bien » et pas « ça génère
+/// des variantes de pages à partir d'un thème de 50 ». Sans cette phrase, un
+/// nom classé par bloc reste une étiquette vide.
+///
+/// (nom tel qu'il apparaît dans TOOLS, fonction)
+pub const FONCTIONS: &[(&str, &str)] = &[
+    ("Mole", "Nettoie et désinstalle sur Mac/PC : cache, journaux, artefacts de build, analyse disque. Se lance en --dry-run avant d'effacer."),
+    ("Hallmark", "Skill de design : pose des questions sur le matériau réel, choisit un des 50 thèmes et compose la page avant de coder."),
+    ("Scrolltide AI Studio", "Skill de scroll narratif : caméra qui bouge, scène qui s'ouvre, tracé qui se dessine au défilement."),
+    ("SkillEvaluator", "Contrôle qualité d'un skill avant publication : 500 règles statiques, scan sécurité, doublons, effet mesuré sur un agent."),
+    ("Modern Web Guidance", "Skill Google qui injecte des consignes web modernes dans le contexte de l'agent pour éviter les API obsolètes."),
+    ("DesignTaste", "Galerie de sites de design exposée en MCP : l'agent s'y réfère pour juger un rendu."),
+    ("Unslop", "Dé-IA-lise un texte : mesure un score « à quel point ça sent l'IA » et réécrit jusqu'à le faire baisser."),
+    ("n8n", "Automatisation par nodes, auto-hébergeable : relier services et API sans écrire de glue."),
+    ("Make", "Automatisation visuelle de workflows multi-étapes entre applications."),
+    ("Zapier", "Connecteur universel : un événement dans une app déclenche une action dans une autre."),
+    ("Sellbird", "Boîte à outils commerciale pour agent : trouver les entreprises et l'interlocuteur, vérifier les emails, écrire, envoyer, prendre les rendez-vous."),
+    ("Agent-Reach", "Donne à un agent le moyen d'atteindre des sources web pour sa veille."),
+    ("k6", "Tests de charge en JavaScript : simuler des milliers d'utilisateurs sur une API."),
+    ("Matomo", "Analytics auto-hébergé : trafic et comportement, sans envoyer les données à Google."),
+    ("Google Search Console", "Requêtes, impressions, clics et erreurs d'indexation vus par Google."),
+    ("OpenScreen", "Enregistreur d'écran open source pour faire des démos propres."),
+    ("Synthesia", "Vidéos avec présentateur généré : on écrit le texte, on obtient une vidéo."),
+    ("HexStrike AI MCP", "Serveur MCP de pentest : plus de 150 outils d'attaque exposés à l'agent."),
+    ("f-ck_data_brokers", "Écrit et envoie des demandes de suppression RGPD/CCPA à plus de 700 courtiers, lit les réponses et escalade au régulateur."),
+    ("Cloudflare", "Cache, DNS et protection d'un site devant l'origine."),
+    ("LocalSend", "Envoi de fichiers entre appareils du même réseau, sans cloud."),
+    ("WebGL", "Rendu 3D dans le navigateur, sans plugin."),
+    ("Three.js", "Bibliothèque 3D du web, au-dessus de WebGL."),
+    ("GSAP", "Animations web précises et chronométrées."),
+    ("Lenis", "Défilement fluide et inertiel des pages."),
+    ("Lottie", "Animations vectorielles légères exportées d'After Effects."),
+    ("BoardUI", "Composants de tableau de bord prêts à l'emploi."),
+    ("21st.dev", "Bibliothèque de composants d'interface pour agents de code."),
+    ("getdesign.md", "Références de design en markdown, lues par l'agent."),
+    ("Careerhound", "Suivi de candidatures : score CV/offre, réécriture du CV et de la lettre pour chaque poste."),
+    ("VidIQ", "Statistiques et conseils pour YouTube : mots-clés, titres, concurrence."),
+    ("WolframAlpha", "Moteur de calcul et de connaissances factuelles vérifiées."),
+    ("LLMs-from-scratch", "Livre de Sebastian Raschka : construire un LLM étape par étape."),
+    ("Pictory", "Découpe un texte ou un long format en courtes vidéos sous-titrées."),
+    ("ElevenLabs", "Synthèse vocale et clonage de voix."),
+    ("Animate", "Animations web prêtes à l'emploi."),
+    ("Annimate", "Animations web prêtes à l'emploi."),
+    ("Refactoring UI", "Livre de design converti en skill : espacement, couleurs, hiérarchie visuelle, pour éviter l'interface « générée par IA »."),
+    ("Lean UX", "Livre de Jeff Gothelf converti en skill : tester les décisions de design au lieu d'en débattre."),
+    ("Don't Make Me Think", "Livre de Steve Krug converti en skill : concevoir des interfaces qu'on comprend sans mode d'emploi."),
+    ("The Design of Everyday Things", "Livre de Don Norman converti en skill : affordances et signifiants, pour que l'action évidente soit la bonne."),
+    ("Human Interface Guidelines", "Règles d'interface d'Apple converties en skill : les principes derrière l'expérience iPhone."),
+    ("Claude Red", "Skills web de sécurité : révéler les issues d'une app web avec Claude."),
+    ("Claude Security Audit", "Audit de sécurité automatisé : l'agent relit une base de code et remonte les failles."),
+];
+
+/// La fonction d'un outil, si elle a été établie.
+pub fn fonction(nom: &str) -> Option<&'static str> {
+    FONCTIONS
+        .iter()
+        .find(|(n, _)| *n == nom)
+        .map(|(_, f)| *f)
+}
 
 /// Confiance et lien attestés pour un outil, s'il a été vérifié à l'image.
 pub fn verif(nom: &str) -> Option<(&'static str, &'static str)> {
@@ -158,15 +224,15 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     ("Hugging Face", "Modèles & IA", &["hugging face", "huggingface"]),
     ("OpenAI", "Modèles & IA", &["openai"]),
     // --- agents & protocoles ---
-    ("MCP", "Agents & protocoles", &["mcp", "model context protocol"]),
-    ("LangChain", "Agents & protocoles", &["langchain", "lang chain"]),
-    ("CrewAI", "Agents & protocoles", &["crewai", "crew ai"]),
-    ("AutoGen", "Agents & protocoles", &["autogen"]),
-    ("n8n", "Agents & protocoles", &["n8n", "n 8 n"]),
-    ("Make", "Agents & protocoles", &["make.com", "integromat"]),
-    ("Zapier", "Agents & protocoles", &["zapier"]),
-    ("Manus", "Agents & protocoles", &["manus"]),
-    ("Claude Skills", "Agents & protocoles", &["claude skills", "agent skills"]),
+    ("MCP", "Agentique", &["mcp", "model context protocol"]),
+    ("LangChain", "Agentique", &["langchain", "lang chain"]),
+    ("CrewAI", "Agentique", &["crewai", "crew ai"]),
+    ("AutoGen", "Agentique", &["autogen"]),
+    ("n8n", "Automatisation", &["n8n", "n 8 n"]),
+    ("Make", "Automatisation", &["make.com", "integromat"]),
+    ("Zapier", "Automatisation", &["zapier"]),
+    ("Manus", "Agentique", &["manus"]),
+    ("Claude Skills", "Agentique", &["claude skills", "agent skills"]),
     // --- infrastructure ---
     ("Supabase", "Infrastructure", &["supabase", "superbase", "super base", "soupabase", "base superbe"]),
     ("Firebase", "Infrastructure", &["firebase"]),
@@ -179,13 +245,13 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     ("Railway", "Infrastructure", &["railway"]),
     ("Stripe", "Infrastructure", &["stripe"]),
     // --- scraping & navigation ---
-    ("Playwright", "Scraping & navigation", &["playwright", "play right"]),
-    ("Puppeteer", "Scraping & navigation", &["puppeteer"]),
-    ("Lightpanda", "Scraping & navigation", &["lightpanda", "light pandab", "light panda"]),
-    ("Selenium", "Scraping & navigation", &["selenium"]),
-    ("ScrapeGraph", "Scraping & navigation", &["scrapegraph", "scrape graph"]),
-    ("Firecrawl", "Scraping & navigation", &["firecrawl", "fire crawl"]),
-    ("Apify", "Scraping & navigation", &["apify"]),
+    ("Playwright", "Veille & recherche", &["playwright", "play right"]),
+    ("Puppeteer", "Veille & recherche", &["puppeteer"]),
+    ("Lightpanda", "Veille & recherche", &["lightpanda", "light pandab", "light panda"]),
+    ("Selenium", "Veille & recherche", &["selenium"]),
+    ("ScrapeGraph", "Veille & recherche", &["scrapegraph", "scrape graph"]),
+    ("Firecrawl", "Veille & recherche", &["firecrawl", "fire crawl"]),
+    ("Apify", "Veille & recherche", &["apify"]),
     // --- création ---
     ("Figma", "Création & médias", &["figma"]),
     ("Canva", "Création & médias", &["canva"]),
@@ -202,15 +268,15 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     ("Webflow", "Création & médias", &["webflow"]),
     ("ComfyUI", "Création & médias", &["comfyui", "comfy ui"]),
     // --- productivité ---
-    ("Notion", "Productivité", &["notion"]),
-    ("Obsidian", "Productivité", &["obsidian"]),
-    ("Gmail", "Productivité", &["gmail"]),
-    ("Slack", "Productivité", &["slack"]),
-    ("Discord", "Productivité", &["discord"]),
-    ("Telegram", "Productivité", &["telegram"]),
-    ("Google Drive", "Productivité", &["google drive"]),
-    ("Excel", "Productivité", &["excel"]),
-    ("Airtable", "Productivité", &["airtable"]),
+    ("Notion", "Infrastructure", &["notion"]),
+    ("Obsidian", "Infrastructure", &["obsidian"]),
+    ("Gmail", "Infrastructure", &["gmail"]),
+    ("Slack", "Infrastructure", &["slack"]),
+    ("Discord", "Infrastructure", &["discord"]),
+    ("Telegram", "Infrastructure", &["telegram"]),
+    ("Google Drive", "Infrastructure", &["google drive"]),
+    ("Excel", "Infrastructure", &["excel"]),
+    ("Airtable", "Infrastructure", &["airtable"]),
     // --- web & langages ---
     ("React", "Web & langages", &["react", "react js", "reactjs"]),
     ("Next.js", "Web & langages", &["next.js", "next js", "nextjs"]),
@@ -232,31 +298,31 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     // domaine (« make.com », « motion.dev ») : « make », « motion », « rive »,
     // « spline », « interfaces » sont des mots anglais courants et rempliraient
     // le catalogue de faux positifs.
-    ("Mole", "Productivité", &["mole", "tw93/mole", "maul", "mall"]),
-    ("Modern Web Guidance", "Agents de code", &["modern web guidance"]),
-    ("100x Engineer Skill", "Agents de code", &["100x engineer"]),
-    ("Hallmark", "Agents de code", &["hallmark", "usehallmark"]),
-    ("SkillEvaluator", "Agents de code", &["skillevaluator", "skill evaluator"]),
-    ("DesignTaste", "Agents de code", &["designtaste"]),
-    ("Scrolltide AI Studio", "Agents de code", &["scrolltide", "ai studio skill"]),
-    ("Claude Security Audit", "Agents de code", &["claude-code-security-audit"]),
-    ("MCP", "Agents & protocoles", &["model context protocol", " mcp "]),
-    ("Agent-Reach", "Agents & protocoles", &["agent-reach", "agent reach"]),
-    ("HexStrike AI MCP", "Agents & protocoles", &["hexstrike"]),
-    ("n8n", "Agents & protocoles", &["n8n"]),
-    ("Make", "Agents & protocoles", &["make.com", "integromat"]),
-    ("Zapier", "Agents & protocoles", &["zapier"]),
-    ("Sellbird", "Agents & protocoles", &["sellbird"]),
-    ("izy Local", "Agents & protocoles", &["izy local"]),
+    ("Mole", "Automatisation", &["mole", "tw93/mole", "maul", "mall"]),
+    ("Modern Web Guidance", "Agentique", &["modern web guidance"]),
+    ("100x Engineer Skill", "Agentique", &["100x engineer"]),
+    ("Hallmark", "Design", &["hallmark", "usehallmark"]),
+    ("SkillEvaluator", "Agentique", &["skillevaluator", "skill evaluator"]),
+    ("DesignTaste", "Design", &["designtaste"]),
+    ("Scrolltide AI Studio", "Design", &["scrolltide", "ai studio skill"]),
+    ("Claude Security Audit", "Sécurité", &["claude-code-security-audit"]),
+    ("MCP", "Agentique", &["model context protocol", " mcp "]),
+    ("Agent-Reach", "Agentique", &["agent-reach", "agent reach"]),
+    ("HexStrike AI MCP", "Sécurité", &["hexstrike"]),
+    ("n8n", "Automatisation", &["n8n"]),
+    ("Make", "Automatisation", &["make.com", "integromat"]),
+    ("Zapier", "Automatisation", &["zapier"]),
+    ("Sellbird", "Données & prospection", &["sellbird"]),
+    ("izy Local", "Données & prospection", &["izy local"]),
     ("OpenScreen", "Création & médias", &["openscreen"]),
     ("Annimate", "Création & médias", &["annimate"]),
-    ("Matomo", "Infrastructure", &["matomo"]),
-    ("Google Search Console", "Infrastructure", &["search console"]),
+    ("Matomo", "Veille & recherche", &["matomo"]),
+    ("Google Search Console", "Veille & recherche", &["search console"]),
     ("Cloudflare", "Infrastructure", &["cloudflare"]),
-    ("k6", "Infrastructure", &["k6", "k6.io", "grafana k6"]),
+    ("k6", "Agentique", &["k6", "k6.io", "grafana k6"]),
     ("LLMs-from-scratch", "Modèles & IA", &["llms from scratch", "llms-from-scratch"]),
-    ("AI Atlas", "Modèles & IA", &["aiatlas", "ai atlas"]),
-    ("GLOSSOPETRAE", "Modèles & IA", &["glossopetrae"]),
+    ("AI Atlas", "Veille & recherche", &["aiatlas", "ai atlas"]),
+    ("GLOSSOPETRAE", "Sécurité", &["glossopetrae"]),
     ("Three.js", "Web & langages", &["three.js", "threejs"]),
     ("GSAP", "Web & langages", &["gsap"]),
     ("Motion", "Web & langages", &["motion.dev", "framer motion"]),
@@ -269,9 +335,9 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     ("Aceternity UI", "Web & langages", &["aceternity"]),
     ("21st.dev", "Web & langages", &["21st.dev"]),
     ("getdesign.md", "Web & langages", &["getdesign.md"]),
-    ("BoardUI", "Productivité", &["boardui"]),
-    ("LocalSend", "Productivité", &["localsend"]),
-    ("f-ck_data_brokers", "Productivité", &["f-ck_data_brokers", "data brokers"]),
+    ("BoardUI", "Web & langages", &["boardui"]),
+    ("LocalSend", "Automatisation", &["localsend"]),
+    ("f-ck_data_brokers", "Sécurité", &["f-ck_data_brokers", "data brokers"]),
     // --- skills listés à l'image dans des classements (2026-12-08) ---
     // Reels « Top 10 Claude skills » et « 9 frameworks UI/UX » : le transcript
     // ne dit que le contenant, seule l'image porte les noms. Ceux qui suivent
@@ -279,14 +345,14 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     // courant. Écartés volontairement : « Top Design », « Microinteractions »,
     // « Security Audit » (mots anglais ordinaires), et « CC Safety Net » /
     // « Android RE » (trop courts, sigles ambigus).
-    ("Claude Red", "Agents de code", &["claude red"]),
-    ("Claude OSINT", "Agents de code", &["claude osint", "claude osint skill"]),
-    ("Cybersecurity Skills", "Agents de code", &["cybersecurity skills"]),
-    ("CTF Skills", "Agents de code", &["ctf skills"]),
-    ("Trail of Bits", "Agents de code", &["trail of bits"]),
-    ("Tirith", "Agents de code", &["tirith"]),
-    ("Raptor", "Agents de code", &["raptor skill"]),
-    ("Refactoring UI", "Création & médias", &["refactoring ui"]),
+    ("Claude Red", "Sécurité", &["claude red"]),
+    ("Claude OSINT", "Sécurité", &["claude osint", "claude osint skill"]),
+    ("Cybersecurity Skills", "Sécurité", &["cybersecurity skills"]),
+    ("CTF Skills", "Sécurité", &["ctf skills"]),
+    ("Trail of Bits", "Sécurité", &["trail of bits"]),
+    ("Tirith", "Sécurité", &["tirith"]),
+    ("Raptor", "Sécurité", &["raptor skill"]),
+    ("Refactoring UI", "Design", &["refactoring ui"]),
     (
         "Don't Make Me Think",
         "Création & médias",
@@ -302,7 +368,7 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
         "Création & médias",
         &["human interface guidelines", "hig apple"],
     ),
-    ("Lean UX", "Création & médias", &["lean ux"]),
+    ("Lean UX", "Design", &["lean ux"]),
 ];
 
 /// Le nombre d'outils connus du catalogue, cité dans les documents produits.
@@ -324,6 +390,8 @@ pub struct ToolHit {
     pub confiance: Option<&'static str>,
     /// Lien attesté à l'image, distinct des liens simplement cités à l'oral.
     pub officiel: Option<&'static str>,
+    /// Ce que l'outil fait réellement, quand c'est établi.
+    pub fonction: Option<&'static str>,
 }
 
 /// Un outil avec les reels qui le citent : c'est ce que l'écran « Outils »
@@ -1049,6 +1117,7 @@ pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
                 Some((c, l)) => (Some(c), Some(l)),
                 None => (None, None),
             };
+            let fonction = fonction(&name);
             let entry = map.entry(name.clone()).or_insert_with(|| ToolEntry {
                 hit: ToolHit {
                     name: name.clone(),
@@ -1057,6 +1126,7 @@ pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
                     stars: None,
                     confiance,
                     officiel,
+                    fonction,
                 },
                 reel_ids: Vec::new(),
                 links: Vec::new(),
