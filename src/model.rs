@@ -1899,7 +1899,18 @@ impl Store {
             .filter(|r| r.transcribed() && !r.noisy())
             .map(|r| (r.id, r.transcript.clone()))
             .collect();
-        let cat = crate::tools::catalogue(&entries);
+        // Le code du réel est ce qui relie un nom lu à l'image à son reel : sans
+        // lui, noms_verifies.json ne peut pas être appliqué.
+        let codes: std::collections::BTreeMap<u64, String> = self
+            .reels
+            .iter()
+            .map(|r| (r.id, reel_code(&r.url)))
+            .collect();
+        let cat = crate::tools::catalogue_avec_verifies(
+            &entries,
+            &crate::tools::charge_noms_verifies(),
+            |id| codes.get(&id).cloned().unwrap_or_default(),
+        );
         *self.tools_cache.borrow_mut() = Some((count, lens, cat.clone()));
         cat
     }

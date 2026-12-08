@@ -115,6 +115,15 @@ pub const VERIFIES: &[(&str, &str, &str)] = &[
     ("The Design of Everyday Things", "haute", "(livre de Don Norman, cité comme skill)"),
     ("Human Interface Guidelines", "haute", "developer.apple.com/design"),
     ("Lean UX", "haute", "(livre de Jeff Gothelf, cité comme skill)"),
+("Spline", "haute", "spline.design"),
+    ("Rive", "haute", "rive.app"),
+    ("OGL", "haute", "github.com/oframe/ogl"),
+    ("Magic UI", "haute", "magicui.design"),
+    ("Shadcn UI", "haute", "ui.shadcn.com"),
+    ("PixiJS", "haute", "pixijs.com"),
+    ("p5.js", "haute", "p5js.org"),
+    ("Babylon.js", "haute", "babylonjs.com"),
+    ("Anime.js", "haute", "animejs.com"),
 ];
 
 /// Ce que fait réellement un outil, en une phrase.
@@ -170,6 +179,15 @@ pub const FONCTIONS: &[(&str, &str)] = &[
     ("Human Interface Guidelines", "Règles d'interface d'Apple converties en skill : les principes derrière l'expérience iPhone."),
     ("Claude Red", "Skills web de sécurité : révéler les issues d'une app web avec Claude."),
     ("Claude Security Audit", "Audit de sécurité automatisé : l'agent relit une base de code et remonte les failles."),
+("Spline", "Editeur 3D dans le navigateur : on modélise et on anime une scène, puis on l'exporte pour le web."),
+    ("Rive", "Animations interactives pilotées par un état : un seul fichier, réagit au survol et au clic."),
+    ("OGL", "Moteur WebGL minimaliste, sans dépendance : shaders et rendu 3D à la main."),
+    ("Magic UI", "Composants d'interface animés prêts à coller dans un projet React."),
+    ("Shadcn UI", "Composants copiés dans le projet (pas une dépendance) : on les possède et on les modifie."),
+    ("PixiJS", "Rendu 2D rapide en WebGL : sprites, filtres et scènes pour jeux et animations."),
+    ("p5.js", "Programmation créative en JavaScript : dessin, interactivité et art génératif."),
+    ("Babylon.js", "Moteur 3D complet pour le web : scènes, physique, matériaux."),
+    ("Anime.js", "Petite bibliothèque d'animation : cible n'importe quel CSS, SVG ou attribut."),
 ];
 
 /// La fonction d'un outil, si elle a été établie.
@@ -290,6 +308,18 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     ("Django", "Web & langages", &["django", "djia"]),
     ("GraphQL", "Web & langages", &["graphql"]),
     ("SQL", "Web & langages", &["sql"]),
+    // --- bibliothèques d'animation et de 3D web (lues à l'image, 2026-12-08) ---
+    // Ajoutées après lecture visuelle du reel DgaprhGxfsr : les réels qui
+    // énumèrent leur liste ne disent aucun verbe, ces noms n'entraient jamais.
+    ("Spline", "Web & langages", &["spline"]),
+    ("Rive", "Web & langages", &["rive"]),
+    ("OGL", "Web & langages", &["ogl"]),
+    ("Magic UI", "Web & langages", &["magic ui"]),
+    ("Shadcn UI", "Web & langages", &["shadcn", "shad cn", "shadcn ui"]),
+    ("PixiJS", "Web & langages", &["pixijs", "pixi.js", "pixyjs", "pixi"]),
+    ("p5.js", "Web & langages", &["p5.js", "p5js", "p5 js"]),
+    ("Babylon.js", "Web & langages", &["babylon.js", "babylonjs", "babylon js"]),
+    ("Anime.js", "Web & langages", &["anime.js", "animejs", "anime js"]),
     ("GitHub", "Web & langages", &["github"]),
     // --- ajoutés depuis la lecture visuelle des 72 planches (2026-12-08) ---
     // Chaque entrée vient d'un nom lu à l'image, pas d'un mot entendu : c'est
@@ -323,16 +353,16 @@ const TOOLS: &[(&str, &str, &[&str])] = &[
     ("LLMs-from-scratch", "Modèles & IA", &["llms from scratch", "llms-from-scratch"]),
     ("AI Atlas", "Veille & recherche", &["aiatlas", "ai atlas"]),
     ("GLOSSOPETRAE", "Sécurité", &["glossopetrae"]),
-    ("Three.js", "Web & langages", &["three.js", "threejs"]),
-    ("GSAP", "Web & langages", &["gsap"]),
-    ("Motion", "Web & langages", &["motion.dev", "framer motion"]),
-    ("R3F", "Web & langages", &["react three fiber", "r3f"]),
-    ("Lenis", "Web & langages", &["lenis"]),
+    ("Three.js", "Web & langages", &["three.js", "threejs", "three js", "3js", "3 js"]),
+    ("GSAP", "Web & langages", &["gsap", "g-sap", "g sap", "gee sap"]),
+    ("Motion", "Web & langages", &["motion.dev", "framer motion", "motion"]),
+    ("R3F", "Web & langages", &["react three fiber", "r3f", "react 3 fiber", "react3 fiber"]),
+    ("Lenis", "Web & langages", &["lenis", "lennis", "leniss"]),
     ("Lottie", "Web & langages", &["lottie"]),
     ("WebGL", "Web & langages", &["webgl"]),
-    ("Theatre.js", "Web & langages", &["theatre.js", "theatrejs"]),
+    ("Theatre.js", "Web & langages", &["theatre.js", "theatrejs", "theaterjs", "theater.js"]),
     ("React Bits", "Web & langages", &["react bits"]),
-    ("Aceternity UI", "Web & langages", &["aceternity"]),
+    ("Aceternity UI", "Web & langages", &["aceternity", "asternity"]),
     ("21st.dev", "Web & langages", &["21st.dev"]),
     ("getdesign.md", "Web & langages", &["getdesign.md"]),
     ("BoardUI", "Web & langages", &["boardui"]),
@@ -1108,7 +1138,89 @@ pub fn extract_all(entries: &[(u64, String)]) -> Vec<(String, String)> {
     out
 }
 
+/// Noms d'outils lus à l'image, par code de réel.
+///
+/// Les réels qui énumèrent une liste ne disent aucun verbe : le texte laisse
+/// passer 4 noms sur 20, et Whisper déforme les autres (« 3JS », « Asternity »,
+/// « TheaterJS »). Seule l'image tranche. Ce fichier est la trace de ces
+/// lectures, tenue hors de l'application parce qu'elle demande un œil humain.
+pub fn charge_noms_verifies() -> std::collections::BTreeMap<String, Vec<String>> {
+    let mut out = std::collections::BTreeMap::new();
+    let path = crate::model::data_dir().join("noms_verifies.json");
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return out;
+    };
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) else {
+        return out;
+    };
+    if let Some(obj) = v.as_object() {
+        for (code, entry) in obj {
+            let mut noms: Vec<String> = Vec::new();
+            for cle in ["noms_image", "noms_transcript_seulement"] {
+                if let Some(arr) = entry.get(cle).and_then(|a| a.as_array()) {
+                    for n in arr {
+                        if let Some(s) = n.as_str() {
+                            if !noms.iter().any(|x| x.eq_ignore_ascii_case(s)) {
+                                noms.push(s.to_string());
+                            }
+                        }
+                    }
+                }
+            }
+            if !noms.is_empty() {
+                out.insert(code.clone(), noms);
+            }
+        }
+    }
+    out
+}
+
+/// Combien de fois un nom apparaît capitalisé vs en minuscule dans le corpus.
+///
+/// Sert à trancher les noms qui sont aussi des mots ordinaires. « Motion »
+/// désigne une bibliothèque d'animation dans une liste de 20 outils, et le
+/// mouvement de la caméra dans une phrase. Ajouter le nom à TOOLS ne suffit
+/// pas à les distinguer : c'est l'usage majoritaire qui décide.
+///
+/// Les jetons contenant un point ou une barre oblique sont ignorés : ils
+/// viennent d'un domaine ou d'un chemin et ne disent rien de la casse usuelle.
+fn compte_casse(entries: &[(u64, String)], nom: &str) -> (usize, usize) {
+    let mut cap = 0usize;
+    let mut low = 0usize;
+    let cible = nom.to_lowercase();
+    for (_, text) in entries {
+        for raw in text.split(|c: char| c.is_whitespace() || c == ',' || c == '.' || c == ';') {
+            let w = raw.trim_matches(|c: char| !c.is_alphanumeric() && c != '-' && c != '+');
+            if w.is_empty() || w.contains('.') || w.contains('/') {
+                continue;
+            }
+            if !w.eq_ignore_ascii_case(&cible) {
+                continue;
+            }
+            if w.chars().next().map(|c| c.is_uppercase()).unwrap_or(false) {
+                cap += 1;
+            } else {
+                low += 1;
+            }
+        }
+    }
+    (cap, low)
+}
+
 pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
+    catalogue_avec_verifies(entries, &charge_noms_verifies(), |_| String::new())
+}
+
+/// Variante testable : les noms vérifiés à l'image et la fonction qui rend le
+/// code d'un réel sont injectés, pour qu'un test n'ait pas à toucher le disque.
+pub fn catalogue_avec_verifies<F>(
+    entries: &[(u64, String)],
+    verifies: &std::collections::BTreeMap<String, Vec<String>>,
+    code_de: F,
+) -> Vec<ToolEntry>
+where
+    F: Fn(u64) -> String,
+{
     let mut map: BTreeMap<String, ToolEntry> = BTreeMap::new();
     for (id, text) in entries {
         let found = extract(text);
@@ -1149,6 +1261,41 @@ pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
             }
         }
     }
+    // Canal visuel : un nom lu à l'image entre au catalogue même si le texte ne
+    // le nomme pas. Il arrive avec la preuve la plus forte qu'on ait — un œil
+    // humain l'a lu à l'écran — donc il échappe au filtre de corroboration.
+    for (id, _text) in entries {
+        let code = code_de(*id);
+        let Some(noms) = verifies.get(&code) else {
+            continue;
+        };
+        for nom in noms {
+            // Le nom tel que lu à l'image prime : il corrige « Asternity » en
+            // « Aceternity UI » sans effacer la variante entendue.
+            let (categorie, fonction) = match TOOLS.iter().find(|(n, _, _)| n == nom) {
+                Some((n, c, _)) => ((*c).to_string(), fonction(n)),
+                None => ("Découverts (à vérifier)".to_string(), None),
+            };
+            let entry = map.entry(nom.clone()).or_insert_with(|| ToolEntry {
+                hit: ToolHit {
+                    name: nom.clone(),
+                    category: categorie,
+                    reels: 0,
+                    stars: None,
+                    confiance: Some("haute"),
+                    officiel: verif(nom).map(|(_, l)| l),
+                    fonction,
+                },
+                reel_ids: Vec::new(),
+                links: Vec::new(),
+            });
+            if !entry.reel_ids.contains(id) {
+                entry.hit.reels += 1;
+                entry.reel_ids.push(*id);
+            }
+        }
+    }
+
     let mut out: Vec<ToolEntry> = map.into_values().collect();
     // Un outil découvert hors catalogue doit être corroboré. Trois règles, dans
     // cet ordre :
@@ -1164,12 +1311,24 @@ pub fn catalogue(entries: &[(u64, String)]) -> Vec<ToolEntry> {
     let lower = lower_vocab(entries);
     out.retain(|e| {
         if known.iter().any(|k| k.eq_ignore_ascii_case(&e.hit.name)) {
-            return true;
+            // Un outil du catalogue n'est jamais filtré… sauf si le corpus
+            // emploie le mot en minuscule plus souvent qu'en majuscule. C'est
+            // le cas de « Motion » et « Spline » : ajoutés à TOOLS pour les
+            // réels-listes, ils réapparaissaient dans « le motion de la
+            // caméra » ou « la spline du tracé ». Les compter tranche.
+            let (cap, low) = compte_casse(entries, &e.hit.name);
+            return low <= cap;
         }
         if lower.contains(&e.hit.name.to_lowercase()) {
             return false;
         }
-        e.hit.reels >= 2 || e.hit.stars.is_some() || !e.links.is_empty()
+        // Cinquième preuve : lu à l'image. Aucun filtre ne s'y applique — c'est
+        // la seule source qui ne dépend pas de la qualité de Whisper.
+        (e.hit.confiance == Some("haute") && e.hit.officiel.is_some())
+            || e.hit.reels >= 2
+            || e.hit.stars.is_some()
+            || !e.links.is_empty()
+            || e.hit.fonction.is_some()
     });
     // Les outils les plus cités d'abord ; à égalité, les étoiles tranchent
     // (un dépôt à 38 000 étoiles mérite de passer devant un projet obscur).
@@ -1428,6 +1587,85 @@ mod decouverte {
         let e = super::extract(t);
         let noms: Vec<&str> = e.tools.iter().map(|(n, _)| n.as_str()).collect();
         assert!(noms.iter().any(|n| n.eq_ignore_ascii_case("Obscura")), "trouvé : {noms:?}");
+    }
+
+    #[test]
+    fn les_noms_lus_a_l_image_entrent_au_catalogue() {
+        // Le canal visuel doit livrer les noms que le texte déforme.
+        let verifies = charge_noms_verifies();
+        if verifies.is_empty() {
+            eprintln!("noms_verifies.json absent : test ignoré");
+            return;
+        }
+        let cat = catalogue_avec_verifies(
+            &[(1956u64, "3JS. G-Sap.".to_string())],
+            &verifies,
+            |id| {
+                if id == 1956 {
+                    "DgaprhGxfsr".to_string()
+                } else {
+                    String::new()
+                }
+            },
+        );
+        let noms: Vec<&str> = cat.iter().map(|t| t.hit.name.as_str()).collect();
+        assert!(
+            noms.iter().any(|n| *n == "Aceternity UI"),
+            "Aceternity UI absent : {noms:?}"
+        );
+        assert!(noms.iter().any(|n| *n == "Spline"), "Spline absent : {noms:?}");
+    }
+
+    #[test]
+    fn les_nouveaux_noms_ne_cassent_pas_le_filtre_de_bruit() {
+        // « motion » et « spline » existent comme mots ordinaires : sans le
+        // garde-fou lower_vocab, ils entreraient dans toute phrase.
+        let entries =
+            vec![(1u64, "Le motion de la caméra est lent et la spline du tracé est douce.".to_string())];
+        let cat = catalogue(&entries);
+        let noms: Vec<&str> = cat.iter().map(|t| t.hit.name.as_str()).collect();
+        assert!(
+            !noms.contains(&"Motion"),
+            "Motion doit rester écarté ici : {noms:?}"
+        );
+        assert!(
+            !noms.contains(&"Spline"),
+            "Spline doit rester écarté ici : {noms:?}"
+        );
+    }
+
+    #[test]
+    fn une_liste_prononcee_livre_tous_ses_outils() {
+        // Transcript réel du reel DgaprhGxfsr : 20 noms, aucun verbe. Le texte
+        // tel que Whisper l'a produit ne livrait que 4 outils sur 20.
+        let t = "3JS. G-Sap. Spline. Rive. Motion. React 3 Fiber. Lennis. Lottie. \
+                 WebGL. Shaders. OGL. TheaterJS. React Bits. Asternity UI. Magic UI. \
+                 ShadCN UI. PixyJS. P5JS. BabylonJS. AnimeJS.";
+        let e = extract(t);
+        let noms: Vec<&str> = e.tools.iter().map(|(n, _)| n.as_str()).collect();
+        for attendu in [
+            "Three.js",
+            "GSAP",
+            "Spline",
+            "Rive",
+            "Motion",
+            "R3F",
+            "Lenis",
+            "Lottie",
+            "WebGL",
+            "OGL",
+            "Theatre.js",
+            "React Bits",
+            "Aceternity UI",
+            "Magic UI",
+            "Shadcn UI",
+            "PixiJS",
+            "p5.js",
+            "Babylon.js",
+            "Anime.js",
+        ] {
+            assert!(noms.contains(&attendu), "{attendu} manquant, vu {noms:?}");
+        }
     }
 
     #[test]
