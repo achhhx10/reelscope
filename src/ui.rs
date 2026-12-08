@@ -2509,14 +2509,27 @@ impl App {
                             ui.add_space(4.0);
                         }
                         if !is_open && rows.len() > shown {
-                            ui.label(
-                                RichText::new(format!(
+                            // Combien de ces lignes cachées sont vérifiées : sans
+                            // ce chiffre, une famille repliée ne laisse rien
+                            // deviner, et l'utilisateur croit qu'il n'y a rien.
+                            let verif_caches = rows
+                                .iter()
+                                .skip(shown)
+                                .filter(|t| t.hit.confiance.is_some())
+                                .count();
+                            let suite = if verif_caches > 0 {
+                                format!(
+                                    "… et {} autre(s), dont {} vérifié(s) à l'image — dépliez la famille.",
+                                    rows.len() - shown,
+                                    verif_caches
+                                )
+                            } else {
+                                format!(
                                     "… et {} autre(s) — dépliez la famille.",
                                     rows.len() - shown
-                                ))
-                                .size(10.0)
-                                .color(MUTED),
-                            );
+                                )
+                            };
+                            ui.label(RichText::new(suite).size(10.0).color(MUTED));
                         }
                     });
                     ui.add_space(10.0);
