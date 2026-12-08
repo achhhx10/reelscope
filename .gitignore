@@ -1,0 +1,14 @@
+# Binaires compilés et artefacts de build
+/target/
+**/*.rs.bk
+
+# Binaires tiers volumineux, réinstallables (voir README)
+vendor/whisper/whisper-cli
+vendor/whisper/ggml-base-q5_1.bin
+vendor/yt-dlp
+
+# Sauvegardes locales
+*.bak-*
+
+# macOS
+.DS_Store
